@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VECTIS — Industrial EMS (ISO 50001)</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --bg-elev: #0c121e;
+      --card: #101827;
+      --card-2: #141f33;
+      --border: #1e2d45;
+      --border-strong: #2b4061;
+      --text: #e8effa;
+      --muted: #8499b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --radius: 12px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 12% 0%, #101a2e 0%, var(--bg) 52%);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+
+    /* Layout Shell */
+    .shell { display: grid; grid-template-columns: 224px 1fr; min-height: 100vh; }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static !important; height: auto !important; flex-direction: row !important; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+    .brand h1 { font-size: 0.98rem; letter-spacing: 0.08em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.68rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.8; }
+    .side-footer { margin-top: auto; padding: 10px; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); }
+    .side-footer strong { color: var(--text); }
+
+    /* Main area */
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 18, 30, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+    .pill-live { background: var(--ok-soft); color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+    .pill-offpeak { background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+    .pill-peak { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .pill-muted { background: #162033; color: var(--muted); border-color: var(--border); }
+
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.79rem;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #1b2a44; }
+    .btn-sm { padding: 4px 9px; font-size: 0.74rem; border-radius: 6px; }
+    .btn-primary { background: var(--accent); color: #05111d; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.4); }
+    .btn-mode-auto { background: var(--ok-soft); color: var(--ok); border-color: rgba(34, 197, 94, 0.45); }
+    .btn-mode-adv { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.45); }
+
+    .lang-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .lang-group button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+    .lang-group button:last-child { border-right: none; }
+    .lang-group button.active { background: var(--accent); color: #06121f; }
+
+    .content { padding: 20px 22px 32px; max-width: 1440px; width: 100%; margin: 0 auto; }
+
+    /* Advisor Banner */
+    .advisor-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .advisor {
+      padding: 11px 15px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+    }
+    .advisor.ok { background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    .advisor.warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .advisor.danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+
+    /* Cards & Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-header h2 { font-size: 0.94rem; color: #dbeafe; font-weight: 700; }
+    .card-sub { color: var(--muted); font-size: 0.77rem; margin-bottom: 14px; }
+    .kpi-label { color: var(--muted); font-size: 0.74rem; font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.73rem; color: var(--muted); margin-top: 4px; }
+    .c-ok { color: var(--ok); }
+    .c-warn { color: var(--warn); }
+    .c-danger { color: var(--danger); }
+    .c-accent { color: var(--accent); }
+
+    .grid-main { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 1120px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .scenario-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+    .speed-group { display: inline-flex; gap: 4px; align-items: center; margin-left: auto; }
+    .speed-group button { padding: 3px 8px; font-size: 0.72rem; }
+    .speed-group button.active { background: var(--accent); color: #06121f; border-color: var(--accent); }
+
+    /* Capacitor Slider */
+    .cap-controls {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cap-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.78rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .cap-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .mini-stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.7rem; color: var(--muted); }
+    .mini-stat strong { display: block; color: var(--text); font-size: 0.9rem; margin-top: 2px; }
+
+    /* Load distribution bars */
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 78px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(30,45,69,0.5); font-size: 0.81rem; }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-track { height: 10px; background: var(--bg-elev); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 680px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    select.inline, input.inline {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.76rem;
+    }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .rule-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      font-size: 0.83rem;
+      line-height: 1.65;
+    }
+    .rule-box code { color: var(--accent); background: rgba(56,189,248,0.1); padding: 2px 6px; border-radius: 5px; }
+
+    /* ROI */
+    .roi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0; }
+    .roi-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .roi-card span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .roi-card strong { display: block; font-size: 1.25rem; color: var(--accent); margin-top: 3px; }
+
+    /* Subtabs */
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .subtabs button.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(56,189,248,0.4); }
+
+    /* Modals & Auth */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .modal.narrow { max-width: 370px; }
+    .modal h2 { font-size: 1.02rem; margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .error-msg { color: var(--danger); font-size: 0.79rem; margin-bottom: 10px; background: var(--danger-soft); padding: 7px 10px; border-radius: 7px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--card-2);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Overlay -->
+  <div id="authOverlay" class="overlay hidden">
+    <div class="modal narrow">
+      <h2 id="authTitle">Sign In to VECTIS</h2>
+      <div id="authError" class="error-msg hidden"></div>
+      <div class="field" style="margin-bottom:12px;">
+        <label data-i18n="auth_username">Username</label>
+        <input id="authUser" type="text" placeholder="admin" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label data-i18n="auth_password">Password</label>
+        <input id="authPass" type="password" data-i18n-ph="auth_pw_hint" placeholder="Min. 8 characters" />
+      </div>
+      <button id="authSubmit" class="btn btn-primary" style="width:100%; padding:10px;">Sign In</button>
+    </div>
+  </div>
+
+  <!-- Waiting for VIGILIA Gate Overlay -->
+  <div id="vigiliaGate" class="overlay hidden" style="z-index:45;">
+    <div class="modal" style="max-width:480px;text-align:center;">
+      <div style="width:46px;height:46px;margin:0 auto 12px;border-radius:12px;background:var(--danger-soft);border:1px solid rgba(239,68,68,0.4);display:flex;align-items:center;justify-content:center;color:var(--danger);font-size:1.3rem;font-weight:800;">!</div>
+      <h2 data-i18n="gate_title">Waiting for VIGILIA Connection</h2>
+      <p style="color:var(--muted);font-size:0.84rem;margin-bottom:14px;" data-i18n="gate_subtitle">VECTIS operates exclusively with live data from Viraldi's VIGILIA plant. Start the VIGILIA simulators/gateway to unlock the EMS.</p>
+      <div id="gateDevices" style="text-align:left;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.8rem;margin-bottom:14px;"></div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button id="gateRetryBtn" class="btn btn-primary" data-i18n="gate_retry">Check Connection</button>
+        <button id="gateSimBtn" class="btn btn-warn" data-i18n="gate_enable_sim">Enable Simulation Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asset CRUD Modal -->
+  <div id="assetModal" class="overlay hidden">
+    <div class="modal">
+      <h2 id="assetModalTitle">Add Substation Asset</h2>
+      <div id="assetModalErr" class="error-msg hidden"></div>
+      <div class="form-grid">
+        <div class="field">
+          <label data-i18n="fld_id">Asset ID (slug)</label>
+          <input id="mAssetId" type="text" placeholder="compressor_01" />
+        </div>
+        <div class="field">
+          <label data-i18n="fld_name">Display Name</label>
+          <input id="mName" type="text" placeholder="Air Compressor 01" />
+        </div>
+        <div class="field">
+          <label data-i18n="fld_kw">Rated Power (kW)</label>
+          <input id="mKw" type="number" step="0.5" min="1" value="45" />
+        </div>
+        <div class="field">
+          <label data-i18n="fld_voltage">Voltage (V)</label>
+          <select id="mVolt">
+            <option value="220">220 V</option>
+            <option value="380" selected>380 V</option>
+            <option value="440">440 V</option>
+            <option value="480">480 V</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="fld_class">Motor Class</label>
+          <select id="mClass">
+            <option value="IE1">IE1</option>
+            <option value="IE2">IE2</option>
+            <option value="IE3" selected>IE3</option>
+            <option value="IE4">IE4</option>
+            <option value="IE5">IE5</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="fld_tier">Priority Tier</label>
+          <select id="mTier">
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH">HIGH</option>
+            <option value="SHEDDABLE" selected>SHEDDABLE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="fld_duty">Initial Duty State</label>
+          <select id="mDuty">
+            <option value="RUN" selected>RUN</option>
+            <option value="IDLE">IDLE</option>
+            <option value="FAULT">FAULT</option>
+            <option value="OFFLINE">OFFLINE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="fld_load">Load Factor (%)</label>
+          <input id="mLoad" type="number" min="0" max="125" value="85" />
+        </div>
+        <div class="field">
+          <label data-i18n="fld_pf">Nominal PF</label>
+          <input id="mPf" type="number" step="0.01" min="0.5" max="0.99" value="0.86" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="assetCancel" class="btn" data-i18n="btn_cancel">Cancel</button>
+        <button id="assetSave" class="btn btn-primary" data-i18n="btn_save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div>
+          <h1 data-i18n="app_title">VECTIS EMS</h1>
+          <small id="brandPlant">Viraldi · ISO 50001</small>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="overview"><span class="nav-dot"></span><span data-i18n="nav_overview">Overview</span></button>
+        <button class="nav-btn" data-tab="assets"><span class="nav-dot"></span><span data-i18n="nav_assets">Assets & CRUD</span></button>
+        <button class="nav-btn" data-tab="tariffs"><span class="nav-dot"></span><span data-i18n="nav_tariffs">Tariffs & Contract</span></button>
+        <button class="nav-btn" data-tab="roi"><span class="nav-dot"></span><span data-i18n="nav_roi">Efficiency ROI</span></button>
+        <button class="nav-btn" data-tab="events"><span class="nav-dot"></span><span data-i18n="nav_events">Events & Audit</span></button>
+      </nav>
+
+      <div class="side-footer">
+        <div>User: <strong id="userLabel">--</strong> (<span id="roleLabel">--</span>)</div>
+        <div style="margin-top:4px;">VIGILIA / NEXUS MQTT Ready</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="pill pill-live" data-i18n="status_live">LIVE</span>
+          <span id="periodPill" class="pill pill-offpeak">OFF-PEAK</span>
+          <span id="windowPill" class="pill pill-muted">--</span>
+          <span id="topVigiliaPill" class="pill pill-muted">VIGILIA: --</span>
+        </div>
+        <div class="topbar-right">
+          <span id="simModePill" class="pill pill-warn hidden" data-i18n="pill_sim_mode">SIMULATION MODE</span>
+          <button id="simToggleBtn" class="btn btn-sm" data-i18n="btn_sim_mode">Simulation: OFF</button>
+          <button id="modeBtn" class="btn btn-mode-auto">AUTO</button>
+          <button id="spikeBtn" class="btn btn-warn hidden" data-i18n="btn_peak_spike">Peak Spike</button>
+          <div class="lang-group">
+            <button data-lang="en">EN</button>
+            <button data-lang="pt-BR">PT-BR</button>
+            <button data-lang="de">DE</button>
+            <button data-lang="es">ES</button>
+          </div>
+          <button id="logoutBtn" class="btn" data-i18n="btn_logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB: OVERVIEW -->
+        <section id="tab-overview">
+          <div id="advisorStack" class="advisor-stack"></div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpi_active_power">Active Power (P)</div>
+              <div id="kpiP" class="kpi-val">-- kW</div>
+              <div id="kpiPSub" class="kpi-sub">I = -- A · V = -- V</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpi_pf">Power Factor (cos φ)</div>
+              <div id="kpiPF" class="kpi-val">--</div>
+              <div id="kpiPFSub" class="kpi-sub">--</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpi_projected">Projected Demand (15m)</div>
+              <div id="kpiProj" class="kpi-val">-- kW</div>
+              <div id="kpiProjSub" class="kpi-sub">--</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpi_cost_rate">Energy Cost Rate</div>
+              <div id="kpiCost" class="kpi-val c-accent">R$ --/h</div>
+              <div id="kpiCostSub" class="kpi-sub">--</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpi_penalty">Overrun Penalty Risk</div>
+              <div id="kpiPenalty" class="kpi-val">R$ --</div>
+              <div id="kpiPenaltySub" class="kpi-sub">--</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label" data-i18n="kpi_avoided">Shedding Relief</div>
+              <div id="kpiRelief" class="kpi-val c-ok">-- kW</div>
+              <div id="kpiReliefSub" class="kpi-sub">--</div>
+            </div>
+          </div>
+
+          <div class="grid-main">
+            <!-- 15-min Demand Chart -->
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="section_demand">15-Minute Demand Window</h2>
+                <div id="simSpeedGroup" class="speed-group hidden">
+                  <span style="font-size:0.72rem;color:var(--muted);" data-i18n="lbl_speed">Sim Speed</span>
+                  <button class="btn btn-sm speed-btn" data-speed="1">1x</button>
+                  <button class="btn btn-sm speed-btn" data-speed="5">5x</button>
+                  <button class="btn btn-sm speed-btn" data-speed="10">10x</button>
+                  <button class="btn btn-sm speed-btn" data-speed="30">30x</button>
+                </div>
+              </div>
+              <svg id="demandSvg" viewBox="0 0 680 250" width="100%" height="250">
+                <defs>
+                  <linearGradient id="demGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <g id="demandGrid"></g>
+                <rect id="tolBand" x="52" y="40" width="608" height="12" fill="rgba(239,68,68,0.09)" />
+                <line id="tolLine" x1="52" y1="40" x2="660" y2="40" stroke="#f87171" stroke-dasharray="2,4" stroke-width="1"/>
+                <line id="limitLine" x1="52" y1="52" x2="660" y2="52" stroke="#ef4444" stroke-dasharray="6,4" stroke-width="1.6"/>
+                <line id="threshLine" x1="52" y1="68" x2="660" y2="68" stroke="#f59e0b" stroke-dasharray="4,4" stroke-width="1.3"/>
+                <polygon id="demandArea" fill="url(#demGrad)" points=""/>
+                <polyline id="demandPath" fill="none" stroke="#38bdf8" stroke-width="2.6" points=""/>
+                <line id="projVector" x1="52" y1="215" x2="660" y2="215" stroke="#22c55e" stroke-dasharray="6,4" stroke-width="2.2"/>
+                <circle id="projDot" cx="52" cy="215" r="4.5" fill="#22c55e"/>
+                <text id="limitText" x="58" y="48" fill="#fca5a5" font-size="10.5" font-weight="600">130 kW</text>
+                <text id="threshText" x="58" y="65" fill="#fcd34d" font-size="10">92%</text>
+                <text id="xLabel0" x="52" y="236" fill="#8499b8" font-size="10">0m</text>
+                <text id="xLabel5" x="255" y="236" fill="#8499b8" font-size="10">5m</text>
+                <text id="xLabel10" x="457" y="236" fill="#8499b8" font-size="10">10m</text>
+                <text id="xLabel15" x="640" y="236" fill="#8499b8" font-size="10">15m</text>
+              </svg>
+              <div id="scenarioBar" class="scenario-bar hidden">
+                <span style="font-size:0.73rem;color:var(--muted);font-weight:600;" data-i18n="section_scenarios">Scenarios:</span>
+                <button class="btn btn-sm" onclick="applyScenario('NORMAL')" data-i18n="sc_normal">Normal Shift</button>
+                <button class="btn btn-sm btn-danger" onclick="applyScenario('OVERLOAD')" data-i18n="sc_overload">Overload (&gt;100%)</button>
+                <button class="btn btn-sm btn-warn" onclick="applyScenario('LOW_PF')" data-i18n="sc_low_pf">Low PF Crisis</button>
+                <button class="btn btn-sm" onclick="applyScenario('NIGHT_IDLE')" data-i18n="sc_night">Night Idle</button>
+                <button class="btn btn-sm" onclick="applyScenario('RESET_WINDOW')" data-i18n="sc_reset">Reset Window</button>
+              </div>
+            </div>
+
+            <!-- Interactive Power Triangle + Capacitor Bank -->
+            <div class="card">
+              <div class="card-header">
+                <h2 data-i18n="section_triangle">Power Triangle &amp; Capacitor Bank</h2>
+                <span id="pfDeltaPill" class="pill pill-muted">0.87 → 0.96</span>
+              </div>
+              <svg id="triangleSvg" viewBox="0 0 340 165" width="100%" height="165">
+                <!-- Raw uncorrected triangle -->
+                <polygon id="triRaw" points="35,138 250,138 250,35" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-dasharray="5,4" stroke-width="1.5"/>
+                <!-- Corrected live triangle -->
+                <polygon id="triNet" points="35,138 250,138 250,80" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.2"/>
+                <text id="triP" x="108" y="156" fill="#22c55e" font-size="11.5" font-weight="700">P = -- kW</text>
+                <text id="triQ" x="258" y="106" fill="#f59e0b" font-size="11" font-weight="600">Q = -- kVAR</text>
+                <text id="triS" x="100" y="74" fill="#38bdf8" font-size="11.5" font-weight="700">S = -- kVA</text>
+              </svg>
+              <div class="cap-controls">
+                <div class="cap-row">
+                  <strong data-i18n="lbl_cap_slider">Capacitor Bank</strong>
+                  <span><strong id="capValueLabel" class="c-accent">0.0 kVAR</strong></span>
+                </div>
+                <input id="capSlider" type="range" min="0" max="120" step="1" value="0" />
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                  <button id="capAutoBtn" class="btn btn-sm btn-primary" data-i18n="btn_cap_auto">Auto-Size</button>
+                  <button id="capOffBtn" class="btn btn-sm" data-i18n="btn_cap_off">Off</button>
+                  <span style="margin-left:auto;font-size:0.73rem;color:var(--muted);align-self:center;">
+                    <span data-i18n="cap_required">Rec.</span>: <strong id="capRecVal" class="c-warn">--</strong> kVAR
+                  </span>
+                </div>
+                <div class="cap-stats">
+                  <div class="mini-stat"><span data-i18n="cap_current_saved">Current Saved</span><strong id="capISaved">-- A</strong></div>
+                  <div class="mini-stat"><span data-i18n="cap_s_saved">S Saved</span><strong id="capSSaved">-- kVA</strong></div>
+                  <div class="mini-stat"><span>THD_i</span><strong id="plantThd">-- %</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Load distribution bars -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="section_load_share">Load Distribution by Asset</h2>
+              <button class="btn btn-sm" onclick="switchTab('assets')" data-i18n="nav_assets">Assets &amp; CRUD</button>
+            </div>
+            <div id="loadBars"></div>
+          </div>
+        </section>
+
+        <!-- TAB: ASSETS & CRUD -->
+        <section id="tab-assets" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 data-i18n="assets_title">Substation Assets &amp; Load Control</h2>
+                <div class="card-sub" style="margin-bottom:0;" data-i18n="assets_subtitle">Manage rated power, motor class, duty state (simulating VIGILIA MQTT), and shedding priority.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span id="vigiliaPill" class="pill pill-muted">VIGILIA: --</span>
+                <button id="vigiliaSyncToggle" class="btn btn-sm" data-i18n="btn_vig_sync">Auto-Sync VIGILIA</button>
+                <button id="vigiliaPullBtn" class="btn btn-sm" data-i18n="btn_vig_pull">Pull Now</button>
+                <button id="openAddAsset" class="btn btn-primary" data-i18n="btn_add_asset">+ Add Asset</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="col_asset">Asset</th>
+                    <th data-i18n="col_class">Class</th>
+                    <th data-i18n="col_tier">Priority</th>
+                    <th data-i18n="col_duty">Duty (VIGILIA)</th>
+                    <th data-i18n="col_load_pct">Load %</th>
+                    <th data-i18n="col_power">Power (kW)</th>
+                    <th data-i18n="col_pf">PF</th>
+                    <th data-i18n="col_thd">THD_i</th>
+                    <th data-i18n="col_cost_h">R$/h</th>
+                    <th data-i18n="col_action">Control</th>
+                  </tr>
+                </thead>
+                <tbody id="assetsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: TARIFFS & CONTRACT -->
+        <section id="tab-tariffs" class="hidden">
+          <div class="card">
+            <h2 data-i18n="tariffs_title" style="margin-bottom:4px;">Contract &amp; ANEEL REN 1000/2021 Rules</h2>
+            <p class="card-sub" data-i18n="tariffs_subtitle">Configure Group A demand contract, horo-seasonal tariffs, tolerance band, and load shedding threshold.</p>
+
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;font-weight:600;" data-i18n="cfg_presets">Quick Contract Presets</div>
+            <div class="preset-row">
+              <button class="btn btn-sm" onclick="setContractPreset(75)">75 kW</button>
+              <button class="btn btn-sm" onclick="setContractPreset(130)">130 kW</button>
+              <button class="btn btn-sm" onclick="setContractPreset(200)">200 kW</button>
+              <button class="btn btn-sm" onclick="setContractPreset(300)">300 kW</button>
+              <button class="btn btn-sm" onclick="setContractPreset(500)">500 kW</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label data-i18n="cfg_company">Consumer Unit / Company</label>
+                <input id="cCompany" type="text" placeholder="Viraldi Industrial Stamping" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_plant_id">Plant ID (UNS Namespace)</label>
+                <input id="cPlantId" type="text" placeholder="viraldi_stamping" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_contract_kw">Contracted Demand (kW)</label>
+                <input id="cContract" type="number" step="5" min="15" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_modality">Tariff Modality</label>
+                <select id="cModality">
+                  <option value="GREEN" data-i18n="mod_GREEN">GREEN</option>
+                  <option value="BLUE" data-i18n="mod_BLUE">BLUE</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_period">Simulated Tariff Period</label>
+                <select id="cPeriod">
+                  <option value="OFF_PEAK" data-i18n="period_off_peak">OFF-PEAK</option>
+                  <option value="PEAK" data-i18n="period_peak">PEAK HOUR</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_offpeak">Off-Peak Tariff (R$/kWh)</label>
+                <input id="cOffPeak" type="number" step="0.01" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_peak">Peak Tariff (R$/kWh)</label>
+                <input id="cPeak" type="number" step="0.01" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_demand_tariff">Demand Tariff (R$/kW)</label>
+                <input id="cDemandTariff" type="number" step="0.5" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_overrun_mult">Overrun Multiplier (x)</label>
+                <input id="cOverrunMult" type="number" step="0.1" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_tolerance">Regulatory Tolerance (%)</label>
+                <input id="cTolPct" type="number" step="0.5" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_shed_pct">Load Shed Trigger (%)</label>
+                <input id="cShedPct" type="number" step="1" />
+              </div>
+              <div class="field">
+                <label data-i18n="cfg_target_pf">Target Power Factor</label>
+                <input id="cTargetPf" type="number" step="0.01" min="0.85" max="0.99" />
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button id="saveConfigBtn" class="btn btn-primary" data-i18n="cfg_save">Save Contract Settings</button>
+            </div>
+
+            <div class="rule-box">
+              <strong data-i18n="cfg_rule_title">Live Regulatory Calculation</strong>
+              <div id="ruleExplain" style="margin-top:6px;color:var(--muted);">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: EFFICIENCY ROI -->
+        <section id="tab-roi" class="hidden">
+          <div class="card">
+            <h2 data-i18n="roi_title" style="margin-bottom:4px;">Motor Efficiency Upgrade ROI (IE1 → IE5)</h2>
+            <p class="card-sub" data-i18n="roi_subtitle">Quantify annual energy loss reduction, cost savings, avoided CO₂, and payback period.</p>
+
+            <div class="form-grid" style="align-items:end;">
+              <div class="field">
+                <label data-i18n="col_asset">Asset</label>
+                <select id="roiAsset"></select>
+              </div>
+              <div class="field">
+                <label data-i18n="roi_target_class">Target Class</label>
+                <select id="roiTarget">
+                  <option value="IE2">IE2</option>
+                  <option value="IE3">IE3</option>
+                  <option value="IE4" selected>IE4</option>
+                  <option value="IE5">IE5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="roi_hours">Annual Hours</label>
+                <input id="roiHours" type="number" value="4000" min="100" max="8760" />
+              </div>
+              <div>
+                <button id="roiBtn" class="btn btn-primary" style="width:100%;padding:9px;" data-i18n="roi_compute">Calculate ROI</button>
+              </div>
+            </div>
+
+            <div class="roi-grid">
+              <div class="roi-card"><span data-i18n="roi_kwh">kWh Saved / yr</span><strong id="roiKwh">--</strong></div>
+              <div class="roi-card"><span data-i18n="roi_brl">Savings / yr (R$)</span><strong id="roiBrl">--</strong></div>
+              <div class="roi-card"><span data-i18n="roi_co2">CO₂ Avoided (kg/yr)</span><strong id="roiCo2">--</strong></div>
+              <div class="roi-card"><span data-i18n="roi_capex">Est. Capex (R$)</span><strong id="roiCapex">--</strong></div>
+              <div class="roi-card"><span data-i18n="roi_payback">Payback (months)</span><strong id="roiPayback">--</strong></div>
+            </div>
+
+            <div class="rule-box">
+              <div style="margin-bottom:8px;"><span data-i18n="roi_loss_old">Current Annual Loss</span>: <strong id="roiLossOld">-- kWh</strong></div>
+              <div class="bar-track" style="height:14px;margin-bottom:10px;"><div id="roiBarOld" class="bar-fill" style="width:0%;background:var(--danger);"></div></div>
+              <div style="margin-bottom:8px;"><span data-i18n="roi_loss_new">New Annual Loss</span>: <strong id="roiLossNew">-- kWh</strong></div>
+              <div class="bar-track" style="height:14px;"><div id="roiBarNew" class="bar-fill" style="width:0%;background:var(--ok);"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: EVENTS & AUDIT -->
+        <section id="tab-events" class="hidden">
+          <div class="card">
+            <div class="subtabs">
+              <button class="btn btn-sm active" data-evtab="shed" data-i18n="ev_tab_shed">Load Shed Events</button>
+              <button class="btn btn-sm" data-evtab="windows" data-i18n="ev_tab_windows">Closed 15m Windows</button>
+              <button class="btn btn-sm" data-evtab="audit" data-i18n="ev_tab_audit">Security Audit Log</button>
+            </div>
+
+            <div id="ev-shed" class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="col_time">Time (UTC)</th>
+                    <th data-i18n="col_asset">Asset</th>
+                    <th data-i18n="col_action">Action</th>
+                    <th data-i18n="col_relieved">Relieved (kW)</th>
+                    <th data-i18n="col_mode">Mode</th>
+                    <th data-i18n="col_reason">Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsBody"></tbody>
+              </table>
+            </div>
+
+            <div id="ev-windows" class="table-wrap hidden">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="col_window">Window</th>
+                    <th data-i18n="cfg_contract_kw">Contract (kW)</th>
+                    <th data-i18n="col_avg_kw">Avg (kW)</th>
+                    <th data-i18n="col_peak_kw">Peak (kW)</th>
+                    <th data-i18n="col_penalty">Penalty (R$)</th>
+                    <th data-i18n="col_duty">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="windowsBody"></tbody>
+              </table>
+            </div>
+
+            <div id="ev-audit" class="table-wrap hidden">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="col_time">Time (UTC)</th>
+                    <th data-i18n="col_user">User</th>
+                    <th data-i18n="col_action">Action</th>
+                    <th data-i18n="col_target">Target</th>
+                    <th data-i18n="col_detail">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let dict = {};
+    let needsSetup = false;
+    let currentLang = localStorage.getItem("vectis_lang") || "en";
+    let currentMode = "AUTO";
+    let editingAssetId = null;
+    let lastSnapshot = null;
+    let configDirty = false;
+    let sliderDragging = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function t(key, params = {}) {
+      let s = dict[key] || key;
+      Object.entries(params).forEach(([k, v]) => {
+        s = s.replaceAll(`{${k}}`, String(v));
+      });
+      return s;
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    async function loadLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("vectis_lang", lang);
+      const res = await fetch(`/static/i18n/${lang}.json`);
+      dict = await res.json();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-ph");
+        if (dict[k]) el.setAttribute("placeholder", dict[k]);
+      });
+      document.querySelectorAll(".lang-group button").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+      });
+      $("authTitle").textContent = needsSetup ? t("auth_setup_title") : t("auth_login_title");
+      $("authSubmit").textContent = needsSetup ? t("auth_submit_setup") : t("auth_submit_login");
+      updateModeButton();
+      if (lastSnapshot) renderSnapshot(lastSnapshot);
+    }
+
+    function updateModeButton() {
+      const btn = $("modeBtn");
+      btn.textContent = currentMode === "AUTO" ? t("mode_auto") : t("mode_advisory");
+      btn.className = "btn " + (currentMode === "AUTO" ? "btn-mode-auto" : "btn-mode-adv");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["overview", "assets", "tariffs", "roi", "events"].forEach((name) => {
+        $(`tab-${name}`).classList.toggle("hidden", name !== tab);
+      });
+      if (tab === "events") refreshEventsTabs();
+      if (tab === "tariffs") loadConfigForm();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    document.querySelectorAll("[data-evtab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-evtab]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const target = b.dataset.evtab;
+        ["shed", "windows", "audit"].forEach((k) => $(`ev-${k}`).classList.toggle("hidden", k !== target));
+        refreshEventsTabs();
+      });
+    });
+
+    // --- Auth ---
+    async function checkAuth() {
+      const res = await fetch("/api/v1/auth/status");
+      const data = await res.json();
+      needsSetup = data.needs_setup;
+      $("authOverlay").classList.toggle("hidden", data.authenticated);
+      $("authTitle").textContent = needsSetup ? t("auth_setup_title") : t("auth_login_title");
+      $("authSubmit").textContent = needsSetup ? t("auth_submit_setup") : t("auth_submit_login");
+      if (data.authenticated) {
+        $("userLabel").textContent = data.username || "--";
+        $("roleLabel").textContent = data.role || "--";
+        await loadConfigForm();
+        await refreshAll();
+      }
+    }
+
+    $("authSubmit").addEventListener("click", async () => {
+      const err = $("authError");
+      err.classList.add("hidden");
+      const username = $("authUser").value.trim();
+      const password = $("authPass").value;
+      const endpoint = needsSetup ? "/api/v1/auth/setup" : "/api/v1/auth/login";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const d = body.detail;
+        err.textContent = Array.isArray(d) ? d.map((x) => x.msg).join(" | ") : (d || "Auth error");
+        err.classList.remove("hidden");
+        return;
+      }
+      if (needsSetup) {
+        needsSetup = false;
+        const lr = await fetch("/api/v1/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        if (!lr.ok) return;
+      }
+      await checkAuth();
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/v1/auth/logout", { method: "POST" });
+      checkAuth();
+    });
+
+    // --- Topbar controls ---
+    $("modeBtn").addEventListener("click", async () => {
+      const next = currentMode === "AUTO" ? "ADVISORY" : "AUTO";
+      const res = await fetch("/api/v1/loadshed/mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: next }),
+      });
+      if (res.ok) {
+        currentMode = next;
+        updateModeButton();
+      }
+    });
+
+    $("spikeBtn").addEventListener("click", async () => {
+      await fetch("/api/v1/loadshed/spike", { method: "POST" });
+      refreshAll();
+    });
+
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const speed = Number(btn.dataset.speed);
+        await fetch("/api/v1/config", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ simulation_speed: speed }),
+        });
+        refreshAll();
+      });
+    });
+
+    async function applyScenario(sc) {
+      await fetch("/api/v1/simulation/scenario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario: sc }),
+      });
+      refreshAll();
+    }
+
+    // --- Capacitor slider ---
+    $("capSlider").addEventListener("input", () => {
+      sliderDragging = true;
+      $("capValueLabel").textContent = `${Number($("capSlider").value).toFixed(1)} kVAR`;
+    });
+    $("capSlider").addEventListener("change", async () => {
+      const kvar = Number($("capSlider").value);
+      await fetch("/api/v1/simulation/capacitor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kvar, auto: false }),
+      });
+      sliderDragging = false;
+      refreshAll();
+    });
+    $("capAutoBtn").addEventListener("click", async () => {
+      await fetch("/api/v1/simulation/capacitor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kvar: 0, auto: true }),
+      });
+      refreshAll();
+    });
+    $("capOffBtn").addEventListener("click", async () => {
+      await fetch("/api/v1/simulation/capacitor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kvar: 0, auto: false }),
+      });
+      refreshAll();
+    });
+
+    // --- Asset CRUD ---
+    function openAssetModal(asset = null) {
+      editingAssetId = asset ? asset.asset_id : null;
+      $("assetModalErr").classList.add("hidden");
+      $("assetModalTitle").textContent = asset ? t("modal_edit_title") : t("modal_add_title");
+      $("mAssetId").value = asset ? asset.asset_id : "";
+      $("mAssetId").disabled = !!asset;
+      $("mName").value = asset ? asset.name : "";
+      $("mKw").value = asset ? asset.rated_power_kw : 45;
+      $("mVolt").value = asset ? asset.nominal_voltage_v : 380;
+      $("mClass").value = asset ? asset.motor_class : "IE3";
+      $("mTier").value = asset ? asset.priority_tier : "SHEDDABLE";
+      $("mDuty").value = asset ? asset.duty_state : "RUN";
+      $("mLoad").value = asset ? asset.load_factor_pct : 85;
+      $("mPf").value = asset ? asset.power_factor_nominal : 0.86;
+      $("assetModal").classList.remove("hidden");
+    }
+
+    $("openAddAsset").addEventListener("click", () => openAssetModal(null));
+    $("assetCancel").addEventListener("click", () => $("assetModal").classList.add("hidden"));
+
+    $("assetSave").addEventListener("click", async () => {
+      const err = $("assetModalErr");
+      err.classList.add("hidden");
+      const body = {
+        name: $("mName").value.trim(),
+        rated_power_kw: Number($("mKw").value),
+        nominal_voltage_v: Number($("mVolt").value),
+        motor_class: $("mClass").value,
+        priority_tier: $("mTier").value,
+        duty_state: $("mDuty").value,
+        load_factor_pct: Number($("mLoad").value),
+        power_factor_nominal: Number($("mPf").value),
+      };
+      let res;
+      if (editingAssetId) {
+        res = await fetch(`/api/v1/assets/${editingAssetId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      } else {
+        body.asset_id = $("mAssetId").value.trim().toLowerCase();
+        res = await fetch("/api/v1/assets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      }
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        err.textContent = Array.isArray(d.detail) ? d.detail.map((x) => x.msg).join(" | ") : (d.detail || "Save failed");
+        err.classList.remove("hidden");
+        return;
+      }
+      $("assetModal").classList.add("hidden");
+      showToast(t("cfg_saved"));
+      refreshAll();
+    });
+
+    async function quickUpdateAsset(assetId, patch) {
+      await fetch(`/api/v1/assets/${assetId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      refreshAll();
+    }
+
+    async function removeAsset(assetId) {
+      if (!confirm(t("confirm_delete", { id: assetId }))) return;
+      await fetch(`/api/v1/assets/${assetId}`, { method: "DELETE" });
+      refreshAll();
+    }
+
+    async function toggleShed(assetId, action) {
+      await fetch(`/api/v1/loadshed/${assetId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      refreshAll();
+    }
+
+    // --- Config / Tariffs ---
+    function setContractPreset(kw) {
+      $("cContract").value = kw;
+      renderRuleExplain();
+    }
+
+    async function loadConfigForm() {
+      const res = await fetch("/api/v1/config");
+      if (!res.ok) return;
+      const { config } = await res.json();
+      $("cCompany").value = config.company_name || "Viraldi Industrial Stamping";
+      $("cPlantId").value = config.plant_id || "viraldi_stamping";
+      $("cContract").value = config.contract_limit_kw;
+      $("cModality").value = config.tariff_modality;
+      $("cPeriod").value = config.simulated_period;
+      $("cOffPeak").value = config.tariff_offpeak_brl_kwh;
+      $("cPeak").value = config.tariff_peak_brl_kwh;
+      $("cDemandTariff").value = config.demand_tariff_brl_kw;
+      $("cOverrunMult").value = config.overrun_multiplier;
+      $("cTolPct").value = config.tolerance_pct;
+      $("cShedPct").value = config.shed_threshold_pct;
+      $("cTargetPf").value = config.target_power_factor;
+      renderRuleExplain();
+    }
+
+    function renderRuleExplain() {
+      const company = ($("cCompany").value || "Viraldi Industrial Stamping").trim();
+      const plantId = ($("cPlantId").value || "viraldi_stamping").trim();
+      const limit = Number($("cContract").value) || 130;
+      const tol = Number($("cTolPct").value) || 5;
+      const mult = Number($("cOverrunMult").value) || 2;
+      const tariff = Number($("cDemandTariff").value) || 28.5;
+      const shedPct = Number($("cShedPct").value) || 92;
+      const tolKw = (limit * (1 + tol / 100)).toFixed(1);
+      const shedKw = (limit * (shedPct / 100)).toFixed(1);
+      const sampleEx = 20;
+      const samplePen = (sampleEx * tariff * mult).toFixed(2);
+      $("ruleExplain").innerHTML =
+        `Unit: <code>${company} (${plantId})</code><br/>` +
+        `Contract <code>${limit} kW</code> · Trigger (${shedPct}%): <code>${shedKw} kW</code> · Tolerance (+${tol}%): <code>${tolKw} kW</code><br/>` +
+        `Base monthly demand: <code>R$ ${(limit * tariff).toFixed(2)}</code> · ` +
+        `Example +${sampleEx} kW overrun penalty (${mult}x): <code>R$ ${samplePen}</code>`;
+    }
+
+    ["cCompany","cPlantId","cContract","cTolPct","cOverrunMult","cDemandTariff","cShedPct"].forEach((id) => {
+      $(id).addEventListener("input", renderRuleExplain);
+    });
+
+    $("saveConfigBtn").addEventListener("click", async () => {
+      const body = {
+        company_name: $("cCompany").value.trim(),
+        plant_id: $("cPlantId").value.trim(),
+        contract_limit_kw: Number($("cContract").value),
+        tariff_modality: $("cModality").value,
+        simulated_period: $("cPeriod").value,
+        tariff_offpeak_brl_kwh: Number($("cOffPeak").value),
+        tariff_peak_brl_kwh: Number($("cPeak").value),
+        demand_tariff_brl_kw: Number($("cDemandTariff").value),
+        overrun_multiplier: Number($("cOverrunMult").value),
+        tolerance_pct: Number($("cTolPct").value),
+        shed_threshold_pct: Number($("cShedPct").value),
+        target_power_factor: Number($("cTargetPf").value),
+      };
+      const res = await fetch("/api/v1/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        showToast(t("cfg_saved"));
+        refreshAll();
+      }
+    });
+
+    // --- ROI ---
+    async function computeRoi() {
+      const asset_id = $("roiAsset").value;
+      const target_class = $("roiTarget").value;
+      const annual_hours = Number($("roiHours").value) || 4000;
+      if (!asset_id) return;
+      const res = await fetch("/api/v1/roi/motor-upgrade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ asset_id, target_class, annual_hours }),
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      $("roiKwh").textContent = d.annual_kwh_saved.toLocaleString();
+      $("roiBrl").textContent = d.annual_brl_saved.toLocaleString();
+      $("roiCo2").textContent = d.annual_co2_kg_saved.toLocaleString();
+      $("roiCapex").textContent = d.estimated_capex_brl.toLocaleString();
+      $("roiPayback").textContent = d.payback_months ?? "N/A";
+      $("roiLossOld").textContent = `${d.loss_old_kwh_year.toLocaleString()} kWh`;
+      $("roiLossNew").textContent = `${d.loss_new_kwh_year.toLocaleString()} kWh`;
+      const maxLoss = Math.max(d.loss_old_kwh_year, d.loss_new_kwh_year, 1);
+      $("roiBarOld").style.width = `${(d.loss_old_kwh_year / maxLoss) * 100}%`;
+      $("roiBarNew").style.width = `${(d.loss_new_kwh_year / maxLoss) * 100}%`;
+    }
+    $("roiBtn").addEventListener("click", computeRoi);
+
+    // --- SVG Renderers ---
+    function drawDemand(demand) {
+      const win = demand.current_window;
+      const limit = win.contract_limit_kw;
+      const tol = win.tolerance_limit_kw || limit * 1.05;
+      const thresh = win.threshold_kw || limit * 0.92;
+      const maxKw = Math.max(limit * 1.32, win.projected_demand_kw * 1.12, 50);
+
+      const x0 = 52, x1 = 660, yTop = 18, yBot = 215;
+      const toY = (kw) => yBot - (Math.min(kw, maxKw) / maxKw) * (yBot - yTop);
+      const toX = (m) => x0 + (Math.min(15, Math.max(0, m)) / 15) * (x1 - x0);
+
+      // Grid lines
+      const grid = $("demandGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i <= 4; i++) {
+        const kwVal = (maxKw / 4) * i;
+        const y = toY(kwVal);
+        grid.innerHTML += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#19253a" stroke-width="1"/>` +
+                          `<text x="6" y="${y + 4}" fill="#64748b" font-size="10">${Math.round(kwVal)}</text>`;
+      }
+
+      const yLimit = toY(limit);
+      const yTol = toY(tol);
+      const yThresh = toY(thresh);
+
+      $("tolBand").setAttribute("y", Math.min(yTol, yLimit));
+      $("tolBand").setAttribute("height", Math.max(2, Math.abs(yLimit - yTol)));
+      $("tolLine").setAttribute("y1", yTol); $("tolLine").setAttribute("y2", yTol);
+      $("limitLine").setAttribute("y1", yLimit); $("limitLine").setAttribute("y2", yLimit);
+      $("threshLine").setAttribute("y1", yThresh); $("threshLine").setAttribute("y2", yThresh);
+      $("limitText").setAttribute("y", yLimit - 4);
+      $("limitText").textContent = `${t("kpi_contract").toUpperCase()}: ${limit} kW (${t("kpi_tolerance")} ${tol.toFixed(1)} kW)`;
+      $("threshText").setAttribute("y", yThresh + 12);
+      $("threshText").textContent = `${thresh.toFixed(1)} kW`;
+
+      const hist = demand.history || [];
+      if (hist.length > 0) {
+        const linePts = hist.map((p) => `${toX(p.elapsed_minutes)},${toY(p.avg_demand_kw)}`).join(" ");
+        const firstX = toX(hist[0].elapsed_minutes);
+        const lastX = toX(hist[hist.length - 1].elapsed_minutes);
+        $("demandPath").setAttribute("points", linePts);
+        $("demandArea").setAttribute("points", `${firstX},${yBot} ${linePts} ${lastX},${yBot}`);
+      } else {
+        $("demandPath").setAttribute("points", "");
+        $("demandArea").setAttribute("points", "");
+      }
+
+      const px1 = toX(win.elapsed_minutes), py1 = toY(win.avg_demand_kw);
+      const px2 = toX(15), py2 = toY(win.projected_demand_kw);
+      const pColor = win.status === "EXCEEDED" ? "#ef4444" : win.status === "WARNING" ? "#f59e0b" : "#22c55e";
+      $("projVector").setAttribute("x1", px1); $("projVector").setAttribute("y1", py1);
+      $("projVector").setAttribute("x2", px2); $("projVector").setAttribute("y2", py2);
+      $("projVector").setAttribute("stroke", pColor);
+      $("projDot").setAttribute("cx", px2); $("projDot").setAttribute("cy", py2);
+      $("projDot").setAttribute("fill", pColor);
+    }
+
+    function drawTriangle(totals) {
+      const p = totals.active_power_kw;
+      const qRaw = totals.reactive_raw_kvar;
+      const qNet = totals.reactive_power_kvar;
+      const sNet = totals.apparent_power_kva;
+      const maxDim = Math.max(p, qRaw, 10);
+
+      const x0 = 35, y0 = 138;
+      const w = Math.max(55, Math.min(205, (p / maxDim) * 205));
+      const hRaw = Math.max(10, Math.min(110, (qRaw / maxDim) * 110));
+      const hNet = Math.max(4, Math.min(110, (qNet / maxDim) * 110));
+      const x2 = x0 + w;
+
+      $("triRaw").setAttribute("points", `${x0},${y0} ${x2},${y0} ${x2},${y0 - hRaw}`);
+      $("triNet").setAttribute("points", `${x0},${y0} ${x2},${y0} ${x2},${y0 - hNet}`);
+      $("triP").textContent = `P = ${p.toFixed(1)} kW`;
+      $("triQ").textContent = `Q = ${qNet.toFixed(1)} kVAR`;
+      $("triS").textContent = `S = ${sNet.toFixed(1)} kVA`;
+    }
+
+    function renderSnapshot(ov) {
+      lastSnapshot = ov;
+      const cfg = ov.config;
+      const tot = ov.totals;
+      const fin = ov.financial;
+      const win = ov.demand_window;
+
+      currentMode = ov.load_shed_mode;
+      updateModeButton();
+      $("brandPlant").textContent = `${cfg.company_name || "Viraldi"} · ISO 50001`;
+      const vigOn = !!cfg.vigilia_sync_enabled;
+      const simActive = !!ov.simulation_active;
+      const operating = !!ov.operating;
+
+      $("vigiliaSyncToggle").className = "btn btn-sm " + (vigOn ? "btn-ok" : "");
+      $("vigiliaSyncToggle").textContent = vigOn ? t("btn_vig_sync_on") : t("btn_vig_sync");
+
+      // Peak Spike works whenever operating (live VIGILIA or Simulation Mode).
+      // Scenarios and Sim Speed remain strictly locked to explicit Simulation Mode.
+      $("simModePill").classList.toggle("hidden", !simActive);
+      $("simToggleBtn").className = "btn btn-sm " + (simActive ? "btn-warn" : "");
+      $("simToggleBtn").textContent = simActive ? t("btn_sim_on") : t("btn_sim_off");
+      $("spikeBtn").classList.toggle("hidden", !operating);
+      $("scenarioBar").classList.toggle("hidden", !simActive);
+      $("simSpeedGroup").classList.toggle("hidden", !simActive);
+
+      // Lock capacitor controls when neither live VIGILIA nor explicit Simulation Mode is active
+      $("capSlider").disabled = !operating;
+      $("capAutoBtn").disabled = !operating;
+      $("capOffBtn").disabled = !operating;
+
+      // Show Waiting for VIGILIA gate whenever not in Simulation Mode and VIGILIA is not LIVE
+      const vig = ov.vigilia || { live: false, available: false, devices: {} };
+      const isAuthed = $("authOverlay").classList.contains("hidden");
+      $("vigiliaGate").classList.toggle("hidden", !isAuthed || operating);
+      if (!operating) {
+        const entries = Object.values(vig.devices || {});
+        $("gateDevices").innerHTML = entries.length
+          ? entries.map((d) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><strong>${d.device_id}</strong><span class="c-danger">${d.online_state}</span></div>`).join("")
+          : `<div style="color:var(--muted);">vigilia_historian.db not found or empty.</div>`;
+      }
+
+      // Topbar pills
+      const isPeak = cfg.simulated_period === "PEAK";
+      $("periodPill").textContent = isPeak ? t("period_peak") : t("period_off_peak");
+      $("periodPill").className = "pill " + (isPeak ? "pill-peak" : "pill-offpeak");
+      $("windowPill").textContent = `${t("lbl_window")}: ${win.elapsed_minutes.toFixed(1)} / 15m · ${t("status_" + win.status)}`;
+
+      document.querySelectorAll(".speed-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.speed) === Number(win.simulation_speed));
+      });
+
+      // Advisor stack
+      const advEl = $("advisorStack");
+      advEl.innerHTML = "";
+      (ov.advice || []).forEach((item) => {
+        const div = document.createElement("div");
+        div.className = `advisor ${item.level}`;
+        div.textContent = t(item.code, item.params || {});
+        advEl.appendChild(div);
+      });
+
+      // KPIs
+      $("kpiP").textContent = `${tot.active_power_kw.toFixed(1)} kW`;
+      $("kpiPSub").textContent = `I = ${tot.current_net_a.toFixed(1)} A · V = ${tot.avg_voltage_v.toFixed(0)} V`;
+
+      const pfEl = $("kpiPF");
+      pfEl.textContent = tot.power_factor.toFixed(3);
+      pfEl.className = "kpi-val " + (tot.power_factor >= 0.92 ? "c-ok" : "c-warn");
+      $("kpiPFSub").textContent = tot.power_factor >= 0.92
+        ? `${t("kpi_raw")}: ${tot.pf_raw.toFixed(3)} · ${t("kpi_ok_pf")}`
+        : `${t("kpi_low_pf")} · ${t("kpi_reactive_risk")}: R$ ${fin.reactive_penalty_brl.toFixed(0)}`;
+
+      const projEl = $("kpiProj");
+      projEl.textContent = `${win.projected_demand_kw.toFixed(1)} kW`;
+      projEl.className = "kpi-val " + (win.status === "EXCEEDED" ? "c-danger" : win.status === "WARNING" ? "c-warn" : "c-ok");
+      $("kpiProjSub").textContent = `${win.utilization_pct}% · ${t("kpi_contract")} ${win.contract_limit_kw} kW`;
+
+      $("kpiCost").textContent = `R$ ${tot.hourly_cost_brl.toFixed(2)}/h`;
+      $("kpiCostSub").textContent = `R$ ${tot.active_tariff_brl_kwh.toFixed(2)}/kWh · ${isPeak ? t("period_peak") : t("period_off_peak")}`;
+
+      const penEl = $("kpiPenalty");
+      penEl.textContent = `R$ ${fin.overrun_penalty_brl.toFixed(2)}`;
+      penEl.className = "kpi-val " + (fin.overrun_penalty_brl > 0 ? "c-danger" : "c-ok");
+      $("kpiPenaltySub").textContent = `${t("kpi_tolerance")}: ${win.tolerance_limit_kw} kW (+${cfg.tolerance_pct}%)`;
+
+      $("kpiRelief").textContent = `${tot.shed_relieved_kw.toFixed(1)} kW`;
+      $("kpiReliefSub").textContent = `≈ R$ ${fin.avoided_demand_brl.toFixed(2)}/m`;
+
+      // Capacitor widget
+      drawTriangle(tot);
+      $("pfDeltaPill").textContent = `${tot.pf_raw.toFixed(2)} → ${tot.power_factor.toFixed(2)}`;
+      if (!sliderDragging) {
+        $("capSlider").value = Math.round(tot.reactive_comp_kvar);
+        $("capValueLabel").textContent = `${tot.reactive_comp_kvar.toFixed(1)} kVAR` + (cfg.capacitor_auto ? " (AUTO)" : "");
+      }
+      $("capRecVal").textContent = tot.required_cap_kvar.toFixed(1);
+      $("capISaved").textContent = `${tot.current_saved_a.toFixed(1)} A`;
+      $("capSSaved").textContent = `${tot.s_saved_kva.toFixed(1)} kVA`;
+      $("plantThd").textContent = `${tot.thd_i_pct.toFixed(2)} %`;
+
+      // Load distribution bars with live state badge (RUN / IDLE / FAULT / OFFLINE / SHED)
+      const bars = $("loadBars");
+      const maxAssetKw = Math.max(...ov.assets.map((a) => a.active_power_kw), 10);
+      bars.innerHTML = ov.assets.map((a) => {
+        const pct = Math.min(100, (a.active_power_kw / maxAssetKw) * 100);
+        const col = a.is_shed || a.state === "OFFLINE" ? "#64748b" : a.state === "FAULT" ? "#ef4444" : a.state === "IDLE" ? "#f59e0b" : a.priority_tier === "CRITICAL" ? "#ef4444" : a.priority_tier === "SHEDDABLE" ? "#22c55e" : "#38bdf8";
+        const stCls = a.state === "RUN" ? "pill-live" : a.state === "IDLE" ? "pill-warn" : a.state === "FAULT" || a.state === "OFFLINE" ? "pill-peak" : "pill-muted";
+        return `
+          <div class="bar-row" style="grid-template-columns: 195px 1fr 78px;">
+            <div><strong>${a.asset_id}</strong> <span class="pill ${stCls}" style="padding:1px 6px;font-size:0.65rem;margin-left:4px;">${t("state_" + a.state)}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+            <div style="text-align:right;font-weight:700;">${a.active_power_kw.toFixed(1)} kW</div>
+          </div>`;
+      }).join("");
+
+      // Assets CRUD table
+      const tbody = $("assetsBody");
+      tbody.innerHTML = "";
+      ov.assets.forEach((a) => {
+        const tr = document.createElement("tr");
+        const shedAct = a.is_shed ? "RESTORE" : "SHED";
+        const shedLbl = a.is_shed ? t("action_restore") : t("action_shed");
+        const shedCls = a.is_shed ? "btn-ok" : "btn-danger";
+        const tierCls = a.priority_tier === "CRITICAL" ? "pill-peak" : a.priority_tier === "SHEDDABLE" ? "pill-live" : "pill-offpeak";
+        const vigBadge = a.vigilia
+          ? `<br><small style="color:${a.vigilia.online_state === 'OFFLINE' ? 'var(--danger)' : 'var(--accent)'}">VIGILIA: ${a.vigilia.online_state} · ${a.vigilia.temperature_c ?? '-'}°C · ${a.vigilia.vibration_mm_s ?? '-'} mm/s</small>`
+          : "";
+        tr.innerHTML = `
+          <td><strong>${a.asset_id}</strong><br><small style="color:var(--muted)">${a.name} · ${a.rated_power_kw} kW</small>${vigBadge}</td>
+          <td>${a.motor_class}</td>
+          <td><span class="pill ${tierCls}">${t("tier_" + a.priority_tier)}</span></td>
+          <td>
+            <select class="inline" data-duty="${a.asset_id}">
+              <option value="RUN" ${a.duty_state === "RUN" ? "selected" : ""}>RUN</option>
+              <option value="IDLE" ${a.duty_state === "IDLE" ? "selected" : ""}>IDLE</option>
+              <option value="FAULT" ${a.duty_state === "FAULT" ? "selected" : ""}>FAULT</option>
+              <option value="OFFLINE" ${a.duty_state === "OFFLINE" ? "selected" : ""}>OFFLINE</option>
+            </select>
+          </td>
+          <td><input class="inline" type="number" min="0" max="125" style="width:62px;" value="${Math.round(a.load_factor_pct)}" data-load="${a.asset_id}"/>%</td>
+          <td><strong>${a.active_power_kw.toFixed(2)}</strong><br><small style="color:var(--muted)">${t("state_" + a.state)}</small></td>
+          <td>${a.power_factor.toFixed(3)}</td>
+          <td>${a.thd_i_pct.toFixed(1)}%</td>
+          <td>${a.hourly_cost_brl.toFixed(2)}</td>
+          <td style="white-space:nowrap;display:flex;gap:5px;">
+            <button class="btn btn-sm ${shedCls}" data-shed="${a.asset_id}" data-act="${shedAct}">${shedLbl}</button>
+            <button class="btn btn-sm" data-edit="${a.asset_id}">${t("btn_edit")}</button>
+            <button class="btn btn-sm btn-danger" data-del="${a.asset_id}">${t("btn_delete")}</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-duty]").forEach((sel) => {
+        sel.addEventListener("change", () => quickUpdateAsset(sel.dataset.duty, { duty_state: sel.value }));
+      });
+      tbody.querySelectorAll("[data-load]").forEach((inp) => {
+        inp.addEventListener("change", () => quickUpdateAsset(inp.dataset.load, { load_factor_pct: Number(inp.value) }));
+      });
+      tbody.querySelectorAll("[data-shed]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleShed(btn.dataset.shed, btn.dataset.act));
+      });
+      tbody.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = ov.assets.find((x) => x.asset_id === btn.dataset.edit);
+          if (found) openAssetModal(found);
+        });
+      });
+      tbody.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => removeAsset(btn.dataset.del));
+      });
+
+      // Keep ROI asset dropdown synced
+      const roiSel = $("roiAsset");
+      const prevVal = roiSel.value;
+      roiSel.innerHTML = ov.assets
+        .map((a) => `<option value="${a.asset_id}">${a.asset_id} (${a.rated_power_kw} kW, ${a.motor_class})</option>`)
+        .join("");
+      if (prevVal && ov.assets.some((a) => a.asset_id === prevVal)) roiSel.value = prevVal;
+    }
+
+    async function refreshEventsTabs() {
+      const [evRes, winRes, audRes] = await Promise.all([
+        fetch("/api/v1/energy/events"),
+        fetch("/api/v1/energy/windows"),
+        fetch("/api/v1/audit"),
+      ]);
+      if (evRes.ok) {
+        const { events } = await evRes.json();
+        $("eventsBody").innerHTML = (events || []).map((e) => `
+          <tr>
+            <td>${(e.ts_utc || "").replace("T", " ").slice(0, 19)}</td>
+            <td><strong>${e.asset_id}</strong></td>
+            <td>${e.action === "SHED" ? t("action_shed") : t("action_restore")}</td>
+            <td>${Number(e.kw_relieved || 0).toFixed(2)}</td>
+            <td>${e.trigger_mode}</td>
+            <td style="color:var(--muted);">${e.reason || "-"}</td>
+          </tr>`).join("");
+      }
+      if (winRes.ok) {
+        const { windows } = await winRes.json();
+        $("windowsBody").innerHTML = (windows || []).map((w) => `
+          <tr>
+            <td><strong>${w.window_id}</strong></td>
+            <td>${Number(w.contract_limit_kw).toFixed(1)}</td>
+            <td>${Number(w.avg_demand_kw).toFixed(1)}</td>
+            <td>${Number(w.peak_kw).toFixed(1)}</td>
+            <td class="${w.penalty_brl > 0 ? 'c-danger' : 'c-ok'}">R$ ${Number(w.penalty_brl).toFixed(2)}</td>
+            <td><span class="pill ${w.status === 'EXCEEDED' ? 'pill-peak' : w.status === 'WARNING' ? 'pill-warn' : 'pill-live'}">${t("status_" + w.status)}</span></td>
+          </tr>`).join("");
+      }
+      if (audRes.ok) {
+        const { logs } = await audRes.json();
+        $("auditBody").innerHTML = (logs || []).map((l) => `
+          <tr>
+            <td>${(l.ts_utc || "").replace("T", " ").slice(0, 19)}</td>
+            <td><strong>${l.username || "-"}</strong></td>
+            <td>${l.action}</td>
+            <td>${l.target || "-"}</td>
+            <td style="color:var(--muted);">${l.detail || "-"}</td>
+          </tr>`).join("");
+      }
+    }
+
+    async function refreshVigiliaStatus() {
+      const res = await fetch("/api/v1/integrations/vigilia");
+      if (!res.ok) return;
+      const d = await res.json();
+      const pill = $("vigiliaPill");
+      const topPill = $("topVigiliaPill");
+      if (d.available) {
+        pill.className = "pill pill-live";
+        pill.textContent = `VIGILIA: OK (${d.total_rows} rows)`;
+        topPill.className = d.sync_enabled ? "pill pill-live" : "pill pill-offpeak";
+        topPill.textContent = d.sync_enabled ? "VIGILIA: SYNC ON" : "VIGILIA: READY";
+      } else {
+        pill.className = "pill pill-muted";
+        pill.textContent = "VIGILIA: OFFLINE";
+        topPill.className = "pill pill-muted";
+        topPill.textContent = "VIGILIA: OFFLINE";
+      }
+    }
+
+    $("gateRetryBtn").addEventListener("click", () => refreshAll());
+
+    async function setSimulationMode(enabled) {
+      await fetch("/api/v1/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          enabled
+            ? { vigilia_sync_enabled: false, simulation_mode: true }
+            : { vigilia_sync_enabled: true, simulation_mode: false }
+        ),
+      });
+      refreshAll();
+    }
+
+    $("gateSimBtn").addEventListener("click", () => setSimulationMode(true));
+    $("simToggleBtn").addEventListener("click", () => {
+      const simActive = !!(lastSnapshot && lastSnapshot.simulation_active);
+      setSimulationMode(!simActive);
+    });
+
+    $("vigiliaSyncToggle").addEventListener("click", async () => {
+      const next = !(lastSnapshot && lastSnapshot.config && lastSnapshot.config.vigilia_sync_enabled);
+      await fetch("/api/v1/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vigilia_sync_enabled: next, simulation_mode: next ? false : false }),
+      });
+      refreshAll();
+      refreshVigiliaStatus();
+    });
+
+    $("vigiliaPullBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/v1/integrations/vigilia/sync", { method: "POST" });
+      if (res.ok) {
+        const d = await res.json();
+        showToast(`VIGILIA synced: ${(d.synced_assets || []).join(", ")}`);
+        refreshAll();
+        refreshVigiliaStatus();
+      } else {
+        showToast("VIGILIA DB not found");
+      }
+    });
+
+    async function refreshAll() {
+      const ovRes = await fetch("/api/v1/energy/overview");
+      if (ovRes.status === 401) {
+        $("authOverlay").classList.remove("hidden");
+        return;
+      }
+      const ov = await ovRes.json();
+      renderSnapshot(ov);
+      drawDemand({ current_window: ov.demand_window, history: ov.demand_history || [] });
+      refreshVigiliaStatus();
+      if (!$("tab-events").classList.contains("hidden")) {
+        refreshEventsTabs();
+      }
+    }
+
+    document.querySelectorAll(".lang-group button").forEach((btn) => {
+      btn.addEventListener("click", () => loadLang(btn.getAttribute("data-lang")));
+    });
+
+    (async () => {
+      await loadLang(currentLang);
+      await checkAuth();
+      setInterval(() => {
+        if ($("authOverlay").classList.contains("hidden") && $("assetModal").classList.contains("hidden")) {
+          refreshAll();
+        }
+      }, 2500);
+    })();
+  </script>
+</body>
+</html>

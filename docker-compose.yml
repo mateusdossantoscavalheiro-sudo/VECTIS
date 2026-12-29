@@ -1,0 +1,22 @@
+services:
+  vectis:
+    build: .
+    container_name: vectis-ems
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env.example
+    volumes:
+      - vectis_data:/app/data
+    environment:
+      - VECTIS_ENERGY_DB=/app/data/vectis_energy.db
+      - VECTIS_AUTH_DB=/app/data/vectis_auth.db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  vectis_data:
